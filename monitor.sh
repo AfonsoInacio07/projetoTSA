@@ -81,3 +81,26 @@ get_ram_usage() {
 get_disk_usage() {
   df -h / | awk 'NR==2 { printf "Montagem %s: %s usados de %s (%s)\n", $6, $3, $2, $5 }'
 }
+
+get_local_ip() {
+  local ip=""
+  if command -v ip >/dev/null 2>&1; then
+    ip=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if ($i=="src") {print $(i+1); exit}}')
+  fi
+  if [[ -z "$ip" ]] && command -v hostname >/dev/null 2>&1; then
+    ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+  fi
+  echo "${ip:-Indisponível}"
+}
+
+get_public_ip() {
+  if command -v curl >/dev/null 2>&1; then
+    local pub_ip
+    pub_ip=$(curl -fsS --max-time 3 https://api.ipify.org 2>/dev/null || true)
+    if [[ -n "$pub_ip" ]]; then
+      echo "$pub_ip"
+      return
+    fi
+  fi
+  echo "Indisponível (sem ligação ou curl)"
+}
