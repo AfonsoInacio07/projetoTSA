@@ -30,3 +30,54 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+get_uptime() {
+  uptime -p 2>/dev/null || uptime | sed 's/.*up //' | sed 's/,.*//'
+}
+
+get_cpu_usage() {
+  if [[ -r /proc/stat ]]; then
+    read -r _ user nice system idle iowait irq softirq steal _ < /proc/stat
+    total1=$((user + nice + system + idle + iowait + irq + softirq + steal))
+    idle1=$((idle + iowait))
+
+    sleep 0.2
+
+    read -r _ user nice system idle iowait irq softirq steal _ < /proc/stat
+    total2=$((user + nice + system + idle + iowait + irq + softirq + steal))
+    idle2=$((idle + iowait))
+
+    total_diff=$((total2 - total1))
+    idle_diff=$((idle2 - idle1))
+
+    if [[ "$total_diff" -gt 0 ]]; then
+      awk -v t="$total_diff" -v i="$idle_diff" 'BEGIN { printf "%.1f%%", ((t - i) / t) * 100 }'
+      return
+    fi
+  fi
+
+  LC_ALL=C top -bn1 | awk -F',' '/Cpu\(s\)/ {
+    for (i=1; i<=NF; i++) {
+      if ($i ~ /id/) {
+        gsub(/[^0-9.]/, "", $i)
+        printf "%.1f%%\n", 100 - $i
+        exit
+      }
+    }
+  }'
+}
+
+get_ram_usage() {
+  if command -v free >/dev/null 2>&1; then
+    free -m | awk '/^Mem:/ {
+      used=$3; total=$2;
+      pct = (total > 0) ? (used / total) * 100 : 0;
+      printf "%d MiB / %d MiB (%.1f%%)\n", used, total, pct
+    }'
+  else
+    echo "Indisponível"
+  fi
+}
+
+get_disk_usage() {
+  df -h / | awk 'NR==2 { printf "Montagem %s: %s usados de %s (%s)\n", $6, $3, $2, $5 }'
+}
