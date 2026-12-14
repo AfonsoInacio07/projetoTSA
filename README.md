@@ -6,7 +6,7 @@ Monitor de sistema rápido escrito em **Bash**, pensado para consultar métricas
 
 ## Funcionalidades
 
-- [ ] Leitura de argumentos de linha de comando (`-l` / `--log` e `-h` / `--help`) com tratamento de opções inválidas.
+- [ x ] Leitura de argumentos de linha de comando (`-l` / `--log` e `-h` / `--help`) com tratamento de opções inválidas.
 - [ ] *Uptime* do sistema *(próximo bloco)*
 - [ ] Utilização de CPU e RAM *(próximo bloco)*
 - [ ] Espaço em disco (`df -h`) *(próximo bloco)*
