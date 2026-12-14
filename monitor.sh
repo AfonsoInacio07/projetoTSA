@@ -104,3 +104,39 @@ get_public_ip() {
   fi
   echo "Indisponível (sem ligação ou curl)"
 }
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOG_DIR="${SCRIPT_DIR}/logs"
+
+timestamp="$(date '+%Y-%m-%d %H:%M:%S')"
+cpu="$(get_cpu_usage)"
+ram="$(get_ram_usage)"
+disk="$(get_disk_usage)"
+up="$(get_uptime)"
+local_ip="$(get_local_ip)"
+public_ip="$(get_public_ip)"
+
+report=$(cat <<EOF
+============================================================
+MONITOR DE SISTEMA RÁPIDO
+Data/Hora : ${timestamp}
+Host      : $(hostname)
+============================================================
+Uptime    : ${up}
+CPU       : ${cpu}
+RAM       : ${ram}
+Disco (/) : ${disk}
+IP Local  : ${local_ip}
+IP Público: ${public_ip}
+============================================================
+EOF
+)
+
+printf "%s\n" "$report"
+
+if [[ "$SAVE_LOG" == true ]]; then
+  mkdir -p "$LOG_DIR"
+  file_stamp="$(date '+%Y-%m-%d_%H-%M-%S')"
+  log_file="${LOG_DIR}/sysmon_${file_stamp}.log"
+  printf "%s\n" "$report" > "$log_file"
+  echo "Log guardado em: ${log_file}"
+fi
